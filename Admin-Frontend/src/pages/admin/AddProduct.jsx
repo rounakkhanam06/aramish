@@ -584,19 +584,13 @@ const AddProduct = () => {
       return;
     }
 
-    if (shippingSpecs.length && Number(shippingSpecs.length) < 0) {
-      toast.info('Length cannot be negative!');
-      return;
-    }
-
-    if (shippingSpecs.width && Number(shippingSpecs.width) < 0) {
-      toast.info('Width cannot be negative!');
-      return;
-    }
-
-    if (shippingSpecs.height && Number(shippingSpecs.height) < 0) {
-      toast.info('Height cannot be negative!');
-      return;
+    // Box size is sent to Shiprocket; without it the parcel goes as 10x10x10 cm and couriers
+    // raise weight discrepancies.
+    for (const [key, label] of [['length', 'Length'], ['width', 'Width'], ['height', 'Height']]) {
+      if (!(Number(shippingSpecs[key]) > 0)) {
+        toast.info(`Packed box ${label} (cm) is mandatory and must be greater than zero!`);
+        return;
+      }
     }
 
     if (!variations || variations.length === 0) {
@@ -1386,13 +1380,13 @@ const AddProduct = () => {
 
             <div className="grid grid-cols-4 gap-4">
               {[
-                { key: 'weight', label: 'Weight (kg)', def: '0.5' },
-                { key: 'length', label: 'Length (cm)', def: '10' },
-                { key: 'width', label: 'Width (cm)', def: '10' },
-                { key: 'height', label: 'Height (cm)', def: '5' }
+                { key: 'weight', label: 'Packed Weight (kg)', def: 'e.g. 1.2' },
+                { key: 'length', label: 'Box Length (cm)', def: 'e.g. 32' },
+                { key: 'width', label: 'Box Width (cm)', def: 'e.g. 20' },
+                { key: 'height', label: 'Box Height (cm)', def: 'e.g. 12' }
               ].map((f) => (
                 <div key={f.key}>
-                  <Label required={f.key === 'weight'}>{f.label}</Label>
+                  <Label required>{f.label}</Label>
                   <input 
                     type="number" 
                     value={shippingSpecs[f.key]}

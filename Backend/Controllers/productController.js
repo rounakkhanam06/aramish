@@ -1922,7 +1922,24 @@ const downloadTemplate = async (req, res) => {
   }
 };
 
+// Admin: products with no packed box size. Shiprocket gets a 10x10x10 cm fallback for these,
+// which leads to courier weight discrepancies.
+const getProductsMissingShippingSize = async (req, res) => {
+  try {
+    const missing = { $not: { $gt: 0 } };
+    const products = await Product.find(
+      { $or: [{ 'shippingSpecs.length': missing }, { 'shippingSpecs.width': missing }, { 'shippingSpecs.height': missing }] },
+      'name article status'
+    ).sort({ name: 1 }).lean();
+    res.json({ success: true, count: products.length, products });
+  } catch (error) {
+    console.error('Missing shipping size error:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
 module.exports = {
+  getProductsMissingShippingSize,
   getProducts,
   getProductById,
   createProduct,

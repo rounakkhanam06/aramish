@@ -13,7 +13,8 @@ const {
   getTrendingBrands,
   getCombinedCatalog,
   bulkUploadProducts,
-  downloadTemplate
+  downloadTemplate,
+  getProductsMissingShippingSize
 } = require('../Controllers/productController');
 const { protectAdmin, attachAdminIfPresent } = require('../Middlewares/authMiddleware');
 const { uploadImagesAny, processImages, handleUploadError } = require('../Middlewares/uploadMiddleware');
@@ -25,6 +26,7 @@ router.get('/combined', cachePublicCatalog, getCombinedCatalog);
 router.get('/top-buys', cachePublicCatalog, getTopBuys);
 router.get('/trending-brands', cachePublicCatalog, getTrendingBrands);
 router.get('/download-template', protectAdmin, downloadTemplate);
+router.get('/missing-shipping-size', protectAdmin, getProductsMissingShippingSize);
 router.get('/:id', attachAdminIfPresent, getProductById);
 
 // Admin protected routes

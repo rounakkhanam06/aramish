@@ -70,6 +70,8 @@ export default function InventoryList() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const [loading, setLoading] = useState(true);
+  const [missingSize, setMissingSize] = useState([]);
+  const [showAllMissing, setShowAllMissing] = useState(false);
   const [autoCreate, setAutoCreate] = useState(true);
   const [uploadReport, setUploadReport] = useState(null);
   const [imagesZipFile, setImagesZipFile] = useState(null);
@@ -264,6 +266,20 @@ export default function InventoryList() {
 
   useEffect(() => {
     fetchProducts();
+
+    const fetchMissingSize = async () => {
+      try {
+        const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const res = await fetch(`${apiBase}/admin/catalog/products/missing-shipping-size`, {
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('adminToken')}` }
+        });
+        const data = await res.json();
+        if (res.ok && data.success) setMissingSize(data.products);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchMissingSize();
 
     const fetchCategories = async () => {
       try {
@@ -652,6 +668,40 @@ export default function InventoryList() {
           </button>
         </div>
       </div>
+
+      {/* Products with no box size: Shiprocket gets 10x10x10 cm for them */}
+      {missingSize.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={18} className="text-amber-500 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-semibold">
+                {missingSize.length} product{missingSize.length > 1 ? 's have' : ' has'} no packed box size (L × W × H).
+              </p>
+              <p className="mt-0.5">
+                These ship to Shiprocket as 10×10×10 cm, which causes courier weight discrepancy charges.
+                Enter the real packed weight and box size for each.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(showAllMissing ? missingSize : missingSize.slice(0, 8)).map(p => (
+                  <button
+                    key={p._id}
+                    onClick={() => navigate(`/admin/inventory/edit/${p._id}`)}
+                    className="rounded-lg bg-white border border-amber-200 px-2 py-1 text-xs hover:bg-amber-100"
+                  >
+                    {p.name}{p.article ? ` (${p.article})` : ''}
+                  </button>
+                ))}
+                {missingSize.length > 8 && (
+                  <button onClick={() => setShowAllMissing(s => !s)} className="text-xs font-semibold underline">
+                    {showAllMissing ? 'Show less' : `+${missingSize.length - 8} more`}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
